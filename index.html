@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Annonces d'Irohe - Petites annonces & Entraide</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <header class="header">
     <div class="container header-content">
-      <div>
+      <div class="header-text">
         <h1>Annonces d'Irohe</h1>
         <p class="subtitle">Petites annonces, réparations, savoir-faire et entraide entre voisins à Irohe</p>
       </div>
@@ -30,11 +30,11 @@
         aria-label="Rechercher une annonce"
       />
       <div class="filters" id="filterButtons">
-        <button class="filter-btn active" data-categorie="toutes">Toutes</button>
-        <button class="filter-btn" data-categorie="Vente">À vendre</button>
-        <button class="filter-btn" data-categorie="Don">Dons</button>
-        <button class="filter-btn" data-categorie="Réparation">Réparations</button>
-        <button class="filter-btn" data-categorie="Service">Aide & Services</button>
+        <button class="filter-btn active" data-categorie="toutes" type="button">Toutes</button>
+        <button class="filter-btn" data-categorie="Vente" type="button">À vendre</button>
+        <button class="filter-btn" data-categorie="Don" type="button">Dons</button>
+        <button class="filter-btn" data-categorie="Réparation" type="button">Réparations</button>
+        <button class="filter-btn" data-categorie="Service" type="button">Aide &amp; Services</button>
       </div>
     </section>
 
@@ -71,7 +71,7 @@
               <option value="Vente">À vendre</option>
               <option value="Don">Don</option>
               <option value="Réparation">Réparation / Bricolage</option>
-              <option value="Service">Aide & Service</option>
+              <option value="Service">Aide &amp; Service</option>
             </select>
           </div>
         </div>
@@ -113,6 +113,6 @@
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="./script.js"></script>
 </body>
 </html>
