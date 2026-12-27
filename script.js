@@ -9,10 +9,17 @@
   --radius: 12px;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -20,6 +27,8 @@ body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.5;
+  overflow-x: hidden;
+  min-height: 100vh;
 }
 
 .container {
@@ -31,8 +40,8 @@ body {
 .header {
   background: linear-gradient(135deg, #1d4ed8, #2563eb);
   color: #fff;
-  padding: 2rem 0;
-  margin-bottom: 1.5rem;
+  padding: 1.75rem 0;
+  margin-bottom: 1.25rem;
 }
 
 .header-content {
@@ -43,19 +52,26 @@ body {
   flex-wrap: wrap;
 }
 
+.header-text {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
 .header h1 {
-  font-size: 1.9rem;
+  font-size: clamp(1.45rem, 4vw, 1.95rem);
+  line-height: 1.2;
 }
 
 .subtitle {
-  opacity: 0.92;
-  margin-top: 0.25rem;
+  opacity: 0.94;
+  margin-top: 0.3rem;
+  font-size: clamp(0.9rem, 2.5vw, 1rem);
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
@@ -63,24 +79,29 @@ body {
   background: rgba(255, 255, 255, 0.18);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.35);
-  padding: 0.55rem 0.9rem;
+  padding: 0.5rem 0.85rem;
   border-radius: 999px;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Boutons */
 .btn-primary,
 .btn-secondary {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   border-radius: 8px;
-  padding: 0.7rem 1.15rem;
+  padding: 0.72rem 1.1rem;
+  min-height: 44px;
   font-weight: 600;
   font-size: 0.95rem;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.2s, transform 0.1s;
+  transition: background-color 0.2s, opacity 0.2s;
+  max-width: 100%;
 }
 
 .btn-primary {
@@ -109,10 +130,10 @@ body {
 /* Barre de recherche & filtres */
 .toolbar {
   background: var(--surface);
-  padding: 1rem;
+  padding: 0.95rem;
   border-radius: var(--radius);
   border: 1px solid var(--border);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
@@ -120,13 +141,19 @@ body {
 
 #searchInput {
   width: 100%;
-  padding: 0.75rem 1rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.72rem 0.95rem;
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 0.95rem;
+  font-size: 1rem;
+  background: #fff;
 }
 
-#searchInput:focus {
+#searchInput:focus,
+input:focus,
+select:focus,
+textarea:focus {
   outline: 2px solid var(--primary);
   border-color: transparent;
 }
@@ -141,9 +168,11 @@ body {
   border: 1px solid var(--border);
   background: #f9fafb;
   color: var(--text);
-  padding: 0.45rem 0.9rem;
+  padding: 0.5rem 0.9rem;
+  min-height: 40px;
   border-radius: 999px;
   font-size: 0.88rem;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -158,7 +187,13 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
   margin-bottom: 1rem;
+}
+
+.section-header h2 {
+  font-size: clamp(1.15rem, 3.2vw, 1.4rem);
 }
 
 .count-badge {
@@ -173,7 +208,7 @@ body {
 /* Grille d'annonces */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 1rem;
   margin-bottom: 2rem;
 }
@@ -187,19 +222,22 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .card-top {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .badge {
   font-size: 0.78rem;
   font-weight: 600;
-  padding: 0.2rem 0.6rem;
+  padding: 0.22rem 0.65rem;
   border-radius: 999px;
 }
 
@@ -216,12 +254,12 @@ body {
 
 .card h3 {
   font-size: 1.1rem;
-  margin-top: 0.35rem;
+  margin-top: 0.4rem;
 }
 
 .card p {
   color: #374151;
-  font-size: 0.93rem;
+  font-size: 0.94rem;
 }
 
 .card-footer {
@@ -231,12 +269,13 @@ body {
   color: var(--muted);
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
 }
 
 .card-actions {
   display: flex;
   gap: 1rem;
+  flex-wrap: wrap;
   margin-top: 0.35rem;
 }
 
@@ -244,10 +283,11 @@ body {
 .delete-btn {
   background: transparent;
   border: none;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  padding: 0;
+  padding: 0.25rem 0;
+  min-height: 36px;
 }
 
 .edit-btn {
@@ -266,7 +306,7 @@ body {
 .empty-message {
   text-align: center;
   color: var(--muted);
-  padding: 2rem;
+  padding: 1.75rem 1rem;
   background: var(--surface);
   border: 1px dashed var(--border);
   border-radius: var(--radius);
@@ -278,14 +318,18 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.5rem;
+  padding: 1.25rem;
   margin-bottom: 2rem;
+}
+
+.form-section h2 {
+  font-size: clamp(1.15rem, 3.2vw, 1.4rem);
 }
 
 .form-hint {
   color: var(--muted);
   font-size: 0.9rem;
-  margin: 0.35rem 0 1.25rem;
+  margin: 0.35rem 0 1.2rem;
 }
 
 .annonce-form {
@@ -296,7 +340,7 @@ body {
 
 .form-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 1rem;
 }
 
@@ -304,21 +348,35 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  min-width: 0;
 }
 
 label {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
 }
 
 input,
 select,
 textarea {
-  padding: 0.65rem 0.85rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
   border: 1px solid var(--border);
   border-radius: 8px;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
+  background: #fff;
+}
+
+input,
+select {
+  min-height: 44px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 96px;
 }
 
 .form-actions {
@@ -326,6 +384,11 @@ textarea {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 0.25rem;
+}
+
+.form-actions .btn-primary,
+.form-actions .btn-secondary {
+  flex: 1 1 180px;
 }
 
 /* Pied de page */
@@ -339,6 +402,28 @@ textarea {
 }
 
 .footer-note {
-  margin-top: 0.2rem;
+  margin-top: 0.25rem;
   font-size: 0.82rem;
+}
+
+/* Tablette et ordinateur */
+@media (min-width: 768px) {
+  .header {
+    padding: 2rem 0;
+    margin-bottom: 1.5rem;
+  }
+
+  .toolbar {
+    padding: 1.1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-section {
+    padding: 1.5rem;
+  }
+
+  .form-actions .btn-primary,
+  .form-actions .btn-secondary {
+    flex: 0 1 auto;
+  }
 }
