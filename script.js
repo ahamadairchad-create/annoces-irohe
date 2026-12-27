@@ -1,7 +1,31 @@
 const STORAGE_KEY = "annonces_irohe_kmf_v1";
 const VISITOR_FALLBACK_KEY = "visites_irohe_local_v1";
 
-let annonces = chargerAnnonces();
+// Remplace ces valeurs par celles de ton projet Firebase (Console Firebase > Paramètres du projet)
+const firebaseConfig = {
+  apiKey: "REMPLACE_PAR_TON_API_KEY",
+  authDomain: "REMPLACE_PAR_TON_PROJET.firebaseapp.com",
+  databaseURL: "https://REMPLACE_PAR_TON_PROJET-default-rtdb.firebaseio.com",
+  projectId: "REMPLACE_PAR_TON_PROJET",
+  storageBucket: "REMPLACE_PAR_TON_PROJET.appspot.com",
+  messagingSenderId: "REMPLACE_PAR_TON_SENDER_ID",
+  appId: "REMPLACE_PAR_TON_APP_ID"
+};
+
+const firebaseConfigure =
+  typeof firebase !== "undefined" &&
+  firebaseConfig.databaseURL &&
+  !firebaseConfig.databaseURL.includes("REMPLACE_PAR_TON_PROJET");
+
+let dbAnnonces = null;
+let dbVisites = null;
+if (firebaseConfigure) {
+  firebase.initializeApp(firebaseConfig);
+  dbAnnonces = firebase.database().ref("annonces");
+  dbVisites = firebase.database().ref("stats/visites");
+}
+
+let annonces = chargerAnnoncesLocal();
 let categorieActive = "toutes";
 let termeRecherche = "";
 let idEnModification = null;
@@ -17,7 +41,7 @@ const submitBtn = document.getElementById("submitBtn");
 const cancelEditBtn = document.getElementById("cancelEditBtn");
 const visitorCountEl = document.getElementById("visitorCount");
 
-function chargerAnnonces() {
+function chargerAnnoncesLocal() {
   try {
     const sauvegarde = localStorage.getItem(STORAGE_KEY);
     if (sauvegarde) {
@@ -29,7 +53,7 @@ function chargerAnnonces() {
   return [];
 }
 
-function sauvegarderAnnonces() {
+function sauvegarderAnnoncesLocal() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(annonces));
   } catch (e) {
@@ -39,12 +63,12 @@ function sauvegarderAnnonces() {
 
 function echapperHTML(texte) {
   const div = document.createElement("div");
-  div.textContent = texte;
+  div.textContent = texte ?? "";
   return div.innerHTML;
 }
 
 function formaterPrix(valeur, categorie) {
-  const texte = valeur.trim();
+  const texte = (valeur || "").trim();
   if (!texte) {
     return categorie === "Don" ? "Gratuit" : "À discuter";
   }
@@ -63,7 +87,7 @@ function quitterModeModification() {
 }
 
 function demarrerModification(id) {
-  const item = annonces.find((a) => a.id === id);
+  const item = annonces.find((a) => String(a.id) === String(id));
   if (!item) return;
 
   idEnModification = item.id;
@@ -118,8 +142,8 @@ function afficherAnnonces() {
         <span><strong>Par :</strong> ${echapperHTML(item.auteur)} · ${echapperHTML(item.date)}</span>
         <span><strong>Contact :</strong> ${echapperHTML(item.contact)}</span>
         <div class="card-actions">
-          <button class="edit-btn" data-id="${item.id}" type="button">Modifier</button>
-          <button class="delete-btn" data-id="${item.id}" type="button">Supprimer</button>
+          <button class="edit-btn" data-id="${echapperHTML(item.id)}" type="button">Modifier</button>
+          <button class="delete-btn" data-id="${echapperHTML(item.id)}" type="button">Supprimer</button>
         </div>
       </div>
     `;
@@ -129,25 +153,64 @@ function afficherAnnonces() {
 
   document.querySelectorAll(".edit-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      demarrerModification(Number(btn.dataset.id));
+      demarrerModification(btn.dataset.id);
     });
   });
 
   document.querySelectorAll(".delete-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.id);
-      if (idEnModification === id) {
+      const id = btn.dataset.id;
+      if (String(idEnModification) === String(id)) {
         quitterModeModification();
       }
-      annonces = annonces.filter((a) => a.id !== id);
-      sauvegarderAnnonces();
-      afficherAnnonces();
+      if (dbAnnonces) {
+        dbAnnonces.child(String(id)).remove();
+      } else {
+        annonces = annonces.filter((a) => String(a.id) !== String(id));
+        sauvegarderAnnoncesLocal();
+        afficherAnnonces();
+      }
     });
+  });
+}
+
+function ecouterBaseAnnonces() {
+  if (!dbAnnonces) {
+    afficherAnnonces();
+    return;
+  }
+
+  dbAnnonces.on("value", (snapshot) => {
+    const data = snapshot.val();
+    if (!data) {
+      annonces = [];
+    } else {
+      annonces = Object.entries(data).map(([cle, valeur]) => ({
+        ...valeur,
+        id: valeur.id ?? cle
+      }));
+      annonces.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    }
+    sauvegarderAnnoncesLocal();
+    afficherAnnonces();
   });
 }
 
 async function mettreAJourCompteurVisites() {
   if (!visitorCountEl) return;
+
+  if (dbVisites) {
+    try {
+      const result = await dbVisites.transaction((courant) => (Number(courant) || 0) + 1);
+      const total = result.snapshot ? result.snapshot.val() : null;
+      if (typeof total === "number") {
+        visitorCountEl.textContent = `Visites : ${total}`;
+        return;
+      }
+    } catch (err) {
+      console.warn("Compteur Firebase indisponible :", err);
+    }
+  }
 
   const namespace = "ahamadairchad-annonces-irohe";
   const key = "visites";
@@ -204,15 +267,32 @@ annonceForm.addEventListener("submit", (e) => {
   }
 
   if (idEnModification !== null) {
-    annonces = annonces.map((item) =>
-      item.id === idEnModification
-        ? { ...item, titre, categorie, prix, auteur, description, contact, date: "Modifiée à l'instant" }
-        : item
-    );
+    const maj = {
+      id: idEnModification,
+      titre,
+      categorie,
+      prix,
+      auteur,
+      description,
+      contact,
+      date: "Modifiée à l'instant"
+    };
+
+    if (dbAnnonces) {
+      dbAnnonces.child(String(idEnModification)).update(maj);
+    } else {
+      annonces = annonces.map((item) =>
+        String(item.id) === String(idEnModification) ? { ...item, ...maj } : item
+      );
+      sauvegarderAnnoncesLocal();
+      afficherAnnonces();
+    }
     quitterModeModification();
   } else {
+    const id = String(Date.now());
     const nouvelleAnnonce = {
-      id: Date.now(),
+      id,
+      createdAt: Date.now(),
       titre,
       categorie,
       prix,
@@ -221,14 +301,19 @@ annonceForm.addEventListener("submit", (e) => {
       contact,
       date: "À l'instant"
     };
-    annonces.unshift(nouvelleAnnonce);
+
+    if (dbAnnonces) {
+      dbAnnonces.child(id).set(nouvelleAnnonce);
+    } else {
+      annonces.unshift(nouvelleAnnonce);
+      sauvegarderAnnoncesLocal();
+      afficherAnnonces();
+    }
     annonceForm.reset();
   }
 
-  sauvegarderAnnonces();
-  afficherAnnonces();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-afficherAnnonces();
+ecouterBaseAnnonces();
 mettreAJourCompteurVisites();
