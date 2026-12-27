@@ -1,207 +1,344 @@
-const STORAGE_KEY = "annonces_irohe_kmf_v1";
-
-let annonces = chargerAnnonces();
-let categorieActive = "toutes";
-let termeRecherche = "";
-let idEnModification = null;
-
-const annoncesList = document.getElementById("annoncesList");
-const emptyMessage = document.getElementById("emptyMessage");
-const countBadge = document.getElementById("countBadge");
-const searchInput = document.getElementById("searchInput");
-const filterButtons = document.querySelectorAll(".filter-btn");
-const annonceForm = document.getElementById("annonceForm");
-const formTitle = document.getElementById("formTitle");
-const submitBtn = document.getElementById("submitBtn");
-const cancelEditBtn = document.getElementById("cancelEditBtn");
-
-function chargerAnnonces() {
-  try {
-    const sauvegarde = localStorage.getItem(STORAGE_KEY);
-    if (sauvegarde) {
-      return JSON.parse(sauvegarde);
-    }
-  } catch (e) {
-    console.warn("Impossible de lire le stockage local :", e);
-  }
-  return [];
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --border: #e5e7eb;
+  --radius: 12px;
 }
 
-function sauvegarderAnnonces() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(annonces));
-  } catch (e) {
-    console.warn("Impossible d'enregistrer dans le stockage local :", e);
-  }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-function echapperHTML(texte) {
-  const div = document.createElement("div");
-  div.textContent = texte;
-  return div.innerHTML;
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
 }
 
-function formaterPrix(valeur, categorie) {
-  const texte = valeur.trim();
-  if (!texte) {
-    return categorie === "Don" ? "Gratuit" : "À discuter";
-  }
-  if (/^\d[\d\s]*$/.test(texte)) {
-    return `${texte} KMF`;
-  }
-  return texte;
+.container {
+  width: min(1080px, 92%);
+  margin: 0 auto;
 }
 
-function quitterModeModification() {
-  idEnModification = null;
-  formTitle.textContent = "Publier une annonce ou proposer un service";
-  submitBtn.textContent = "Publier l'annonce";
-  cancelEditBtn.hidden = true;
-  annonceForm.reset();
+/* En-tête */
+.header {
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  color: #fff;
+  padding: 2rem 0;
+  margin-bottom: 1.5rem;
 }
 
-function demarrerModification(id) {
-  const item = annonces.find((a) => a.id === id);
-  if (!item) return;
-
-  idEnModification = item.id;
-  document.getElementById("titre").value = item.titre;
-  document.getElementById("categorie").value = item.categorie;
-  document.getElementById("prix").value = item.prix;
-  document.getElementById("auteur").value = item.auteur;
-  document.getElementById("description").value = item.description;
-  document.getElementById("contact").value = item.contact;
-
-  formTitle.textContent = "Modifier l'annonce";
-  submitBtn.textContent = "Enregistrer les modifications";
-  cancelEditBtn.hidden = false;
-
-  document.getElementById("publier").scrollIntoView({ behavior: "smooth" });
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
-function afficherAnnonces() {
-  const recherche = termeRecherche.toLowerCase().trim();
-
-  const filtrees = annonces.filter((item) => {
-    const matchCategorie = categorieActive === "toutes" || item.categorie === categorieActive;
-    const texteComplet = `${item.titre} ${item.description} ${item.auteur} ${item.categorie}`.toLowerCase();
-    const matchRecherche = texteComplet.includes(recherche);
-    return matchCategorie && matchRecherche;
-  });
-
-  countBadge.textContent = `${filtrees.length} annonce${filtrees.length > 1 ? "s" : ""}`;
-  annoncesList.innerHTML = "";
-
-  if (filtrees.length === 0) {
-    emptyMessage.hidden = false;
-    return;
-  }
-
-  emptyMessage.hidden = true;
-
-  filtrees.forEach((item) => {
-    const card = document.createElement("article");
-    card.className = "card";
-
-    card.innerHTML = `
-      <div>
-        <div class="card-top">
-          <span class="badge badge-${echapperHTML(item.categorie)}">${echapperHTML(item.categorie)}</span>
-          <span class="price">${echapperHTML(item.prix || "À discuter")}</span>
-        </div>
-        <h3>${echapperHTML(item.titre)}</h3>
-        <p>${echapperHTML(item.description)}</p>
-      </div>
-      <div class="card-footer">
-        <span><strong>Par :</strong> ${echapperHTML(item.auteur)} · ${echapperHTML(item.date)}</span>
-        <span><strong>Contact :</strong> ${echapperHTML(item.contact)}</span>
-        <div class="card-actions">
-          <button class="edit-btn" data-id="${item.id}" type="button">Modifier</button>
-          <button class="delete-btn" data-id="${item.id}" type="button">Supprimer</button>
-        </div>
-      </div>
-    `;
-
-    annoncesList.appendChild(card);
-  });
-
-  document.querySelectorAll(".edit-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      demarrerModification(Number(btn.dataset.id));
-    });
-  });
-
-  document.querySelectorAll(".delete-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.id);
-      if (idEnModification === id) {
-        quitterModeModification();
-      }
-      annonces = annonces.filter((a) => a.id !== id);
-      sauvegarderAnnonces();
-      afficherAnnonces();
-    });
-  });
+.header h1 {
+  font-size: 1.9rem;
 }
 
-filterButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    filterButtons.forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    categorieActive = btn.dataset.categorie;
-    afficherAnnonces();
-  });
-});
+.subtitle {
+  opacity: 0.92;
+  margin-top: 0.25rem;
+}
 
-searchInput.addEventListener("input", (e) => {
-  termeRecherche = e.target.value;
-  afficherAnnonces();
-});
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
 
-cancelEditBtn.addEventListener("click", () => {
-  quitterModeModification();
-});
+.visitor-badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
 
-annonceForm.addEventListener("submit", (e) => {
-  e.preventDefault();
+/* Boutons */
+.btn-primary,
+.btn-secondary {
+  display: inline-block;
+  border: none;
+  border-radius: 8px;
+  padding: 0.7rem 1.15rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.1s;
+}
 
-  const titre = document.getElementById("titre").value.trim();
-  const categorie = document.getElementById("categorie").value;
-  const prixBrut = document.getElementById("prix").value;
-  const prix = formaterPrix(prixBrut, categorie);
-  const auteur = document.getElementById("auteur").value.trim();
-  const description = document.getElementById("description").value.trim();
-  const contact = document.getElementById("contact").value.trim();
+.btn-primary {
+  background-color: #ffffff;
+  color: var(--primary-dark);
+}
 
-  if (!titre || !auteur || !description || !contact) {
-    return;
-  }
+.form-actions .btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+}
 
-  if (idEnModification !== null) {
-    annonces = annonces.map((item) =>
-      item.id === idEnModification
-        ? { ...item, titre, categorie, prix, auteur, description, contact, date: "Modifiée à l'instant" }
-        : item
-    );
-    quitterModeModification();
-  } else {
-    const nouvelleAnnonce = {
-      id: Date.now(),
-      titre,
-      categorie,
-      prix,
-      auteur,
-      description,
-      contact,
-      date: "À l'instant"
-    };
-    annonces.unshift(nouvelleAnnonce);
-    annonceForm.reset();
-  }
+.btn-primary:hover {
+  opacity: 0.95;
+}
 
-  sauvegarderAnnonces();
-  afficherAnnonces();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
+.btn-secondary {
+  background-color: #e5e7eb;
+  color: var(--text);
+}
 
-afficherAnnonces();
+.btn-secondary:hover {
+  background-color: #d1d5db;
+}
+
+/* Barre de recherche & filtres */
+.toolbar {
+  background: var(--surface);
+  padding: 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+#searchInput {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+#searchInput:focus {
+  outline: 2px solid var(--primary);
+  border-color: transparent;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-btn {
+  border: 1px solid var(--border);
+  background: #f9fafb;
+  color: var(--text);
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+/* En-tête de section */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.count-badge {
+  background: #dbeafe;
+  color: var(--primary-dark);
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Grille d'annonces */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.badge-Vente { background: #fef3c7; color: #92400e; }
+.badge-Don { background: #dcfce7; color: #166534; }
+.badge-Réparation { background: #dbeafe; color: #1e40af; }
+.badge-Service { background: #f3e8ff; color: #6b21a8; }
+
+.price {
+  font-weight: 700;
+  color: var(--primary-dark);
+  font-size: 0.92rem;
+}
+
+.card h3 {
+  font-size: 1.1rem;
+  margin-top: 0.35rem;
+}
+
+.card p {
+  color: #374151;
+  font-size: 0.93rem;
+}
+
+.card-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.card-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.35rem;
+}
+
+.edit-btn,
+.delete-btn {
+  background: transparent;
+  border: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.edit-btn {
+  color: var(--primary);
+}
+
+.delete-btn {
+  color: #dc2626;
+}
+
+.edit-btn:hover,
+.delete-btn:hover {
+  text-decoration: underline;
+}
+
+.empty-message {
+  text-align: center;
+  color: var(--muted);
+  padding: 2rem;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 2rem;
+}
+
+/* Formulaire */
+.form-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.form-hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0.35rem 0 1.25rem;
+}
+
+.annonce-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+/* Pied de page */
+.footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 1.25rem 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.footer-note {
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+}
