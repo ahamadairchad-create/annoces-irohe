@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annonces d'Irohe - Petites annonces & Entraide</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div>
+        <h1>Annonces d'Irohe</h1>
+        <p class="subtitle">Petites annonces, réparations, savoir-faire et entraide entre voisins à Irohe</p>
+      </div>
+      <a href="#publier" class="btn-primary">+ Publier une annonce</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Barre de recherche et filtres -->
+    <section class="toolbar" aria-label="Recherche et filtres">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Rechercher un vélo, une réparation, un coup de main..."
+        aria-label="Rechercher une annonce"
+      />
+      <div class="filters" id="filterButtons">
+        <button class="filter-btn active" data-categorie="toutes">Toutes</button>
+        <button class="filter-btn" data-categorie="Vente">À vendre</button>
+        <button class="filter-btn" data-categorie="Don">Dons</button>
+        <button class="filter-btn" data-categorie="Réparation">Réparations</button>
+        <button class="filter-btn" data-categorie="Service">Aide & Services</button>
+      </div>
+    </section>
+
+    <!-- Liste des annonces -->
+    <section aria-label="Liste des annonces">
+      <div class="section-header">
+        <h2>Annonces du moment à Irohe</h2>
+        <span id="countBadge" class="count-badge">0 annonce</span>
+      </div>
+      <div id="annoncesList" class="grid"></div>
+      <p id="emptyMessage" class="empty-message" hidden>
+        Aucune annonce publiée pour le moment à Irohe. Utilise le formulaire ci-dessous pour ajouter la première !
+      </p>
+    </section>
+
+    <!-- Formulaire d'ajout et de modification -->
+    <section id="publier" class="form-section">
+      <h2 id="formTitle">Publier une annonce ou proposer un service</h2>
+      <p class="form-hint">
+        Gratuit pour faire découvrir les talents et objets du village d'Irohe.
+        Évite d'indiquer une adresse exacte ou des informations personnelles sensibles.
+      </p>
+
+      <form id="annonceForm" class="annonce-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="titre">Titre de l'annonce *</label>
+            <input type="text" id="titre" required placeholder="Ex : Réparation de vélos, Vélo enfant..." maxlength="80" />
+          </div>
+
+          <div class="form-group">
+            <label for="categorie">Catégorie *</label>
+            <select id="categorie" required>
+              <option value="Vente">À vendre</option>
+              <option value="Don">Don</option>
+              <option value="Réparation">Réparation / Bricolage</option>
+              <option value="Service">Aide & Service</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prix">Prix ou tarif en KMF (optionnel)</label>
+            <input type="text" id="prix" placeholder="Ex : 5 000 KMF, Gratuit, À discuter..." maxlength="30" />
+          </div>
+
+          <div class="form-group">
+            <label for="auteur">Prénom ou pseudo *</label>
+            <input type="text" id="auteur" required placeholder="Ex : Ali" maxlength="40" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description *</label>
+          <textarea id="description" rows="4" required placeholder="Décris l'objet ou le service proposé, tes disponibilités..." maxlength="500"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="contact">Moyen de contact *</label>
+          <input type="text" id="contact" required placeholder="Ex : e-mail ou téléphone de contact" maxlength="80" />
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submitBtn" class="btn-primary">Publier l'annonce</button>
+          <button type="button" id="cancelEditBtn" class="btn-secondary" hidden>Annuler la modification</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>Annonces d'Irohe</strong> — Petites annonces &amp; entraide locale (Comores).</p>
+      <p class="footer-note">Pour un échange en main propre, privilégie un lieu public et la prudence.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
