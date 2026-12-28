@@ -3,13 +3,13 @@ const VISITOR_FALLBACK_KEY = "visites_irohe_local_v1";
 
 // Remplace ces valeurs par celles de ton projet Firebase (Console Firebase > Paramètres du projet)
 const firebaseConfig = {
-  apiKey: "REMPLACE_PAR_TON_API_KEY",
-  authDomain: "REMPLACE_PAR_TON_PROJET.firebaseapp.com",
-  databaseURL: "https://REMPLACE_PAR_TON_PROJET-default-rtdb.firebaseio.com",
-  projectId: "REMPLACE_PAR_TON_PROJET",
-  storageBucket: "REMPLACE_PAR_TON_PROJET.appspot.com",
-  messagingSenderId: "REMPLACE_PAR_TON_SENDER_ID",
-  appId: "REMPLACE_PAR_TON_APP_ID"
+  apiKey: "AIzaSyBfiFPD2FwlRddDtNHPEVLE-CieuH1xYYEo",
+  authDomain: "annonces-irohe-98567.firebaseapp.com",
+  databaseURL: "https://annonces-irohe-98567-default-rtdb.firebaseio.com",
+  projectId: "annonces-irohe-98567",
+  storageBucket: "annonces-irohe-98567.firebasestorage.app",
+  messagingSenderId: "908277692696",
+  appId: "1:908277692696:web:c397f96ddd3f5affe0866d"
 };
 
 const firebaseConfigure =
